@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0F142E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="激光那些事儿">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <title>激光带来的那些事儿 · 离线版</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d1228;--panel:#141b39;--ink:#f4f6ff;--muted:#aab4d8;--line:rgba(174,192,255,.22);--red:#ff4168;--red2:#ff6f7f}
+    *{box-sizing:border-box}
+    html,body{min-height:100%}
+    body{margin:0;background:radial-gradient(1100px 650px at 85% 8%,rgba(255,60,95,.18),transparent 60%),radial-gradient(900px 650px at 5% 100%,rgba(48,92,220,.22),transparent 62%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    .wrap{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:26px 18px 36px}
+    .card{width:min(980px,100%);display:grid;grid-template-columns:minmax(240px,380px) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:24px;background:rgba(18,25,52,.88);box-shadow:0 30px 90px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+    .art{position:relative;min-height:430px;background:#11162f url("book/images/P00.jpg") center/cover no-repeat}
+    .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,31,0) 38%,rgba(9,13,31,.86) 100%)}
+    .art .tag{position:absolute;left:22px;top:22px;z-index:1;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:rgba(8,12,27,.68);border:1px solid rgba(255,255,255,.2);font-size:12px;letter-spacing:.04em;color:#fff}
+    .art .tag i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+    .art .bottom{position:absolute;left:22px;right:22px;bottom:22px;z-index:1}
+    .art h1{font-size:31px;line-height:1.25;margin:0 0 8px;letter-spacing:.01em}
+    .art p{margin:0;color:#d4dbf7;font-size:13px;line-height:1.6}
+    .form{padding:38px 38px 34px;align-self:center}
+    .kicker{color:var(--red2);font-size:12px;font-weight:700;letter-spacing:.18em;margin-bottom:12px}
+    h2{font-size:24px;line-height:1.35;margin:0 0 10px}
+    .lead{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.75}
+    label{display:block;font-size:12px;color:#c6d0ef;margin:0 0 7px;letter-spacing:.04em}
+    input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#0c132d;color:var(--ink);padding:0 14px;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
+    input::placeholder{color:#7080ad}
+    input:focus{border-color:rgba(255,92,122,.8);box-shadow:0 0 0 3px rgba(255,65,104,.14)}
+    #phone{margin-bottom:16px}
+    #code{letter-spacing:.095em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+    button{width:100%;height:50px;margin-top:22px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--red),#e92655);color:#fff;font-size:16px;font-weight:700;letter-spacing:.03em;cursor:pointer;box-shadow:0 12px 28px rgba(255,46,88,.22)}
+    button:disabled{opacity:.58;cursor:wait}
+    button:hover:not(:disabled){filter:brightness(1.06)}
+    .note{margin:16px 0 0;color:#8996bd;font-size:12px;line-height:1.7}
+    .status{margin:14px 0 0;min-height:22px;color:#ffc1cc;font-size:13px;line-height:1.6}
+    .status.ok{color:#a8f0c6}
+    .status.info{color:#b9c8ff}
+    details{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;color:#aeb9dc;font-size:12px;line-height:1.75}
+    summary{cursor:pointer;color:#d5ddff;font-size:13px;outline:none}
+    .small{font-size:12px;color:#7785ad;margin-top:18px;line-height:1.7}
+    .install{display:none;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0c132d;color:#c8d2f1;font-size:12px;line-height:1.7}
+    .install b{color:#fff}
+    .linkbtn{background:none;border:0;box-shadow:none;color:#ffc1cc;text-decoration:underline;font-size:13px;width:auto;height:auto;margin:12px 0 0;padding:0;font-weight:500}
+    @media(max-width:700px){.wrap{padding:14px 12px 24px}.card{grid-template-columns:1fr;border-radius:18px}.art{min-height:205px}.art h1{font-size:25px}.art p{display:none}.form{padding:25px 22px 24px}h2{font-size:21px}.lead{margin-bottom:18px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="art">
+        <div class="tag"><i></i>离线 App</div>
+        <div class="bottom">
+          <h1>激光带来的<br>那些事儿</h1>
+          <p>14 部动画小影片 · 42 段中文旁白 · 增强旁白版</p>
+        </div>
+      </div>
+      <div class="form">
+        <div class="kicker">OFFLINE EDITION</div>
+        <h2>激活后离线阅读</h2>
+        <p class="lead">首次使用请输入购买时登记的手机号和激活码。本版本在设备本地校验，不需要联网，也不会发送短信。</p>
+        <form id="activateForm" novalidate>
+          <label for="phone">手机号码（本机登记）</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="请输入 11 位手机号">
+          <label for="code">离线激活码</label>
+          <input id="code" name="code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="30" placeholder="LZR-XXXX-XXXX-XXXX">
+          <button id="submitBtn" type="submit">验证并进入</button>
+        </form>
+        <div id="status" class="status" aria-live="polite"></div>
+        <div id="installBox" class="install">
+          <b>iPhone 安装：</b>Safari 打开本页 → 点“分享” → “添加到主屏幕”。<br>
+          首次打开需联网完成内容缓存，之后可离线阅读。
+        </div>
+        <details>
+          <summary>使用说明</summary>
+          激活后本设备可离线使用。卸载 App、清除浏览器数据或更换设备后，需要重新输入激活码。激活码由购买渠道单独发放；不要把激活码公开分享。
+        </details>
+        <p class="note">手机号仅保存在本机，用于登记；离线激活码才是本版本的实际校验凭证，建议一单一码发放。</p>
+        <p class="small">© 2026 光学AI · 激光带来的那些事儿</p>
+      </div>
+    </section>
+  </main>
+  <script src="sha256.js"></script>
+  <script src="license_hashes.js"></script>
+  <script src="activation.js"></script>
+</body>
+</html>

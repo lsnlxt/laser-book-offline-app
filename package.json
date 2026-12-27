@@ -1,0 +1,17 @@
+{
+  "name": "laser-book-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "激光带来的那些事儿 · Android 离线版",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "cap:build": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

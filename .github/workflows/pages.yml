@@ -1,0 +1,53 @@
+name: Deploy iPhone PWA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download encrypted book content
+        env:
+          BOOK_ZIP_PASSWORD: ${{ secrets.BOOK_ZIP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full >/dev/null
+          curl -L --fail --retry 3 -o /tmp/book.zip \
+            "https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.0/laser_book_adaptive_AES256_20261227.zip"
+          7z x -y "-p$BOOK_ZIP_PASSWORD" /tmp/book.zip -o/tmp/book >/dev/null
+          BOOK_DIR="$(find /tmp/book -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -f "$BOOK_DIR/index.html"
+          rm -rf app/book
+          mkdir -p app/book
+          cp -a "$BOOK_DIR"/. app/book/
+
+      - name: Add offline activation guard and service worker
+        run: |
+          python3 tools/inject_guard.py
+          python3 tools/build_sw.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+      - id: deployment
+        uses: actions/deploy-pages@v4
