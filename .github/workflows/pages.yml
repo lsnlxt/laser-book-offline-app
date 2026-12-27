@@ -32,7 +32,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq p7zip-full >/dev/null
           curl -L --fail --retry 3 -o /tmp/book.zip \
-            "https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.0/laser_book_adaptive_AES256_20261227.zip"
+            "https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.1/laser_book_adaptive_AES256_20261228.zip"
           7z x -y "-p$BOOK_ZIP_PASSWORD" /tmp/book.zip -o/tmp/book >/dev/null
           BOOK_DIR="$(find /tmp/book -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test -f "$BOOK_DIR/index.html"

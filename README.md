@@ -25,4 +25,4 @@
 
 - Android：Actions artifact `laser-book-android-debug` / `app-debug.apk`。
 - PWA：仓库的 GitHub Pages 站点。
-- Windows：由桌面工程另行构建的 portable EXE。
+- Windows：由 `.github/workflows/windows.yml` 构建 portable EXE，上传到 v1.0.1 Release。

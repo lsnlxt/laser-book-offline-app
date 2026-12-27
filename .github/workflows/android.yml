@@ -46,7 +46,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq p7zip-full >/dev/null
           curl -L --fail --retry 3 -o /tmp/book.zip \
-            "https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.0/laser_book_adaptive_AES256_20261227.zip"
+            "https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.1/laser_book_adaptive_AES256_20261228.zip"
           7z x -y "-p$BOOK_ZIP_PASSWORD" /tmp/book.zip -o/tmp/book >/dev/null
           BOOK_DIR="$(find /tmp/book -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test -f "$BOOK_DIR/index.html"
@@ -80,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk "激光带来的那些事儿_Android_1.0.0.apk"
-          gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create v1.0.0 -R "${{ github.repository }}" --title "离线 App v1.0.0" --notes "Windows EXE / Android APK / iPhone PWA"
-          gh release upload v1.0.0 "激光带来的那些事儿_Android_1.0.0.apk" -R "${{ github.repository }}" --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk "LaserBook_Android_1.0.1.apk"
+          gh release view v1.0.1 -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create v1.0.1 -R "${{ github.repository }}" --title "离线 App v1.0.1" --notes "修复手机版全屏/返回、字号与全屏控制条；Android APK / Windows EXE / iPhone PWA"
+          gh release upload v1.0.1 "LaserBook_Android_1.0.1.apk" -R "${{ github.repository }}" --clobber

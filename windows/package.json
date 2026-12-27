@@ -1,0 +1,47 @@
+{
+  "name": "laser-book-offline",
+  "version": "1.0.1",
+  "description": "激光带来的那些事儿 · 离线阅读版",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "author": "光学AI",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "com.guangxueai.laserbook",
+    "productName": "激光带来的那些事儿",
+    "copyright": "© 2026 光学AI",
+    "directories": {
+      "output": "output/win"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "激光带来的那些事儿_离线版_${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "激光带来的那些事儿_离线版_${version}.${ext}"
+    }
+  }
+}

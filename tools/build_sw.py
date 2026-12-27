@@ -15,7 +15,7 @@ files = sorted(files, key=lambda x: (x.count('/'), x))
 
 sw = r'''/* Offline cache service worker for 激光带来的那些事儿 */
 'use strict';
-const CACHE_NAME = 'lzr-offline-20261227-v2';
+const CACHE_NAME = 'lzr-offline-20261228-v3';
 const FILES = __FILES__;
 const CONCURRENCY = 4;
 

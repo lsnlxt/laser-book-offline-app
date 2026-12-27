@@ -6,4 +6,6 @@ android/app/src/main/assets/public/
 android/local.properties
 app/book/
 .DS_Store
-Thumbs.db
+Thumbs.dbwindows/node_modules/
+windows/app/
+windows/output/

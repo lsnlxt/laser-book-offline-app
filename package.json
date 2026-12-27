@@ -1,6 +1,6 @@
 {
   "name": "laser-book-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "激光带来的那些事儿 · Android 离线版",
   "scripts": {

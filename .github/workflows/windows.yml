@@ -1,0 +1,93 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install 7-Zip if needed
+        shell: pwsh
+        run: |
+          $seven = 'C:\Program Files\7-Zip\7z.exe'
+          if (-not (Test-Path $seven)) {
+            choco install 7zip -y
+          }
+          if (-not (Test-Path $seven)) { throw '7z.exe not found' }
+
+      - name: Download and unpack book content
+        shell: pwsh
+        env:
+          BOOK_ZIP_PASSWORD: ${{ secrets.BOOK_ZIP_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/lsnlxt/laser-book-downloads/releases/download/v1.0.1/laser_book_adaptive_AES256_20261228.zip'
+          curl.exe -L --fail --retry 3 -o book.zip $url
+          $extract = Join-Path $env:RUNNER_TEMP 'book_extract'
+          Remove-Item -Recurse -Force $extract -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path $extract | Out-Null
+          & 'C:\Program Files\7-Zip\7z.exe' x -y "-p$env:BOOK_ZIP_PASSWORD" book.zip "-o$extract" | Out-Null
+          $book = Get-ChildItem -Path $extract -Directory | Select-Object -First 1
+          if (-not $book) { throw 'book folder missing' }
+          if (-not (Test-Path (Join-Path $book.FullName 'index.html'))) { throw 'index.html missing' }
+          Remove-Item -Recurse -Force app\book -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path app\book | Out-Null
+          Copy-Item -Path (Join-Path $book.FullName '*') -Destination app\book -Recurse -Force
+          Remove-Item -Path 'app\book\试听*.mp4' -Force -ErrorAction SilentlyContinue
+
+      - name: Add activation guard and service worker
+        run: |
+          python tools/inject_guard.py
+          python tools/build_sw.py
+
+      - name: Prepare Windows app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item -Recurse -Force windows\app -ErrorAction SilentlyContinue
+          Copy-Item -Recurse app windows\app
+
+      - name: Install dependencies and build portable EXE
+        working-directory: windows
+        run: |
+          npm ci
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laser-book-windows
+          path: windows/output/win/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Windows EXE to GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Get-ChildItem -Path 'windows/output/win' -Filter '*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'EXE missing' }
+          $asset = 'LaserBook_Windows_1.0.1.exe'
+          Copy-Item $exe.FullName $asset -Force
+          gh release view v1.0.1 -R "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.0.1 -R "${{ github.repository }}" --title "离线 App v1.0.1" --notes "修复手机版全屏/返回、字号与全屏控制条；Windows EXE / Android APK / iPhone PWA"
+          }
+          gh release upload v1.0.1 $asset -R "${{ github.repository }}" --clobber
