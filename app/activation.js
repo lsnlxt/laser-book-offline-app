@@ -128,7 +128,7 @@
           timer = setTimeout(function () {
             setStatus('离线缓存耗时较长；请保持联网，稍后可重新打开本页继续缓存。', '');
             finish(false);
-          }, 15 * 60 * 1000);
+          }, 30 * 60 * 1000);
         });
       });
     }).catch(function (err) {
@@ -189,3 +189,4 @@
     installBox.style.display = 'block';
   }
 })();
+

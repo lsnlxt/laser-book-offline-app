@@ -50,6 +50,7 @@ jobs:
           rm -rf app/book
           mkdir -p app/book
           cp -a "$BOOK_DIR"/. app/book/
+          rm -f app/book/试听*.mp4
 
       - name: Add offline activation guard and service worker
         run: |
