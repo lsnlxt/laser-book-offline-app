@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -72,3 +75,12 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "激光带来的那些事儿_Android_1.0.0.apk"
+          gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create v1.0.0 -R "${{ github.repository }}" --title "离线 App v1.0.0" --notes "Windows EXE / Android APK / iPhone PWA"
+          gh release upload v1.0.0 "激光带来的那些事儿_Android_1.0.0.apk" -R "${{ github.repository }}" --clobber
