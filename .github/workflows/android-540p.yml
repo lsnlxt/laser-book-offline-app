@@ -1,0 +1,82 @@
+name: Build Android 540p APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android platform
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMGR" ]; then
+            SDKMGR="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$SDKMGR"
+          yes | "$SDKMGR" --licenses >/dev/null || true
+          "$SDKMGR" "platform-tools" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Download 540p H5 content
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o /tmp/book540.zip \
+            "https://github.com/lsnlxt/laser-book-offline-app/releases/download/mobile540p-content-20261229/laser_book_540p_h5_20261229.zip"
+          rm -rf /tmp/book540 && mkdir -p /tmp/book540
+          unzip -q /tmp/book540.zip -d /tmp/book540
+          test -f /tmp/book540/index.html
+          rm -rf app/book
+          mkdir -p app/book
+          cp -a /tmp/book540/. app/book/
+          rm -f app/book/试听*.mp4
+
+      - name: Add offline activation guard and service worker
+        run: |
+          python3 tools/inject_guard.py
+          python3 tools/build_sw.py
+
+      - name: Sync Capacitor web assets
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laser-book-mobile-540p-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to a separate pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "激光带来的那些事儿_手机540P_Android.apk"
+          gh release view mobile540p-apk-20261229 -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create mobile540p-apk-20261229 -R "${{ github.repository }}" --title "激光带来的那些事儿 手机540P 试验APK" --notes "540p mobile-only test build; separate app id; original 1.0.1 untouched." --prerelease
+          gh release upload mobile540p-apk-20261229 "激光带来的那些事儿_手机540P_Android.apk" -R "${{ github.repository }}" --clobber
